@@ -1,0 +1,44 @@
+# 冻结配置：UNSW-NB15 密封验证（docs/preregistration.md）
+source: unsw_nb15
+root: 'E:\datasets\UNSW-NB15\rdpahalavan\UNSW_Flow.parquet'
+sha256: '8129db1cef95763a45072052af30a4c954af18b48abb6176f3d8ab732eb7d274'
+bytes: 183375358
+rows: 2059415
+
+# 采样与窗口（原始 parquet 含两个采集段，按采集段分别等距抽样）
+max_rows: 20000
+sampling_scope: per_capture_session
+session_gap_seconds: 43200
+seconds: 60
+warmup: 4
+nodes: 96
+bucket_sensitivity: [48, 192]
+
+# 时间边界（UTC 整分钟秒）
+normal_start: 1421934480   # 2015-01-22 13:48:00
+normal_end: 1421972700     # 2015-01-23 00:25:00
+test_start: 1424218980     # 2015-02-18 00:23:00
+test_end: 1424262060       # 2015-02-18 12:21:00
+n_fit: 510
+n_train: 638
+n_test: 719
+
+# 模型与训练
+device: cuda
+epochs: 50
+seeds: [42, 123, 456, 789, 1024]
+hidden: 32
+latent: 16
+batch_size: 32
+learning_rate: 0.001
+lambda_koopman: 0.5
+
+# 阈值、检验与输出
+target_fpr: 0.01
+gpd_tail_quantile: 0.90
+calibration_quantile: 0.95
+bootstrap_seed: 20261223
+bootstrap_b: 10000
+h1_f1_min: 0.65
+h1_fpr_max: 0.05
+output: results/unsw_sealed
