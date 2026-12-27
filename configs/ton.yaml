@@ -1,0 +1,41 @@
+# TON-IoT 密封验证配置（docs/preregistration_ton.md；数值冻结后不得修改）
+source: ton_iot
+root: 'E:\datasets\TON-IoT\train_test_network.csv'
+sha256: '26ddc513552de36de6428b2e578efaed2b57504c716dfba847cc0109a64e1974'
+bytes: 29902775
+rows: 211043
+
+# 行窗口协议（无时间列，行序近似时间序）
+window_rows: 40
+fit_rows: 35000
+cal_rows: 5000
+test_benign_rows: 10000
+attack_windows_per_block: 25
+warmup: 4
+nodes: 96
+bucket_sensitivity: [48, 192]
+
+# 标签分块边界（行号，左闭右开）
+block_attack1: [0, 81043]
+block_normal: [81043, 131043]
+block_attack2: [131043, 211043]
+
+# 模型与训练
+device: cuda
+epochs: 50
+seeds: [42, 123, 456, 789, 1024]
+hidden: 32
+latent: 16
+batch_size: 32
+learning_rate: 0.001
+lambda_koopman: 0.5
+
+# 阈值与判定
+target_fpr: 0.01
+gpd_tail_quantile: 0.90
+calibration_quantile: 0.95
+bootstrap_seed: 20261227
+bootstrap_b: 10000
+h1_f1_min: 0.65
+h1_fpr_max: 0.05
+output: results/ton_sealed
