@@ -10,7 +10,7 @@
 
 进一步的探索性消融显示，完整马氏距离与对角马氏距离均明显优于平方欧氏距离，估计器之间的差别较小；log1p 是合理默认值而非已被证明的普遍最优。按同一评分设置比较，不含 Koopman 演化损失的编码器配合逐节点能量、log1p、LW 马氏距离与 GPD 校准，也达到 F1 0.8175±0.0322；含与不含演化的配对差为 0.0338±0.0309，五个种子下配对 t 检验 p≈0.071，不能宣称显著收益，更不能宣称 Koopman 是检测的必要条件。校准段机制探针发现，两臂的平方马氏分数均明显重尾，Shapiro-Wilk 与 D’Agostino 正态性检验全部拒绝；960 个逐节点 log1p 能量边际的 Shapiro-Wilk 检验也全部在 0.05 水平拒绝。GPD 形状参数在两臂均为正，普通高斯假设不是该方法的成立前提。阈值跨种子变异系数在目标 1% 时含演化臂较低，但在目标 5% 时方向反转，故不能将 Koopman 训练表述为已证实的“高斯化假设满足器”。
 
-本文同时给出原始 CSV 审计、路线 A 五张图的生成入口以及新数据的预注册草案。审计发现 Monday 原始文件行序与时间顺序不一致，历史按行号等距抽样并不等于按时间均匀抽样；部分原始文件存在重复整行、负持续时间与哈希碰撞。预注册草案固定了按时间稳定排序、只拟合正常前段、五种子以及 H1 的 F1 与误报率双门槛，但首选新数据尚未到位，草案未生效，H1 未执行。既有的离线回放页面属于早期 V1 系统，尚未集成路线 A 新评分与图表，因此本文只将离线回放作为工程沿革与可复核工作流呈现，不声称已完成新方法的在线部署、稳定攻击前预警、精确攻击者识别或最先进性能。
+本文同时给出原始 CSV 审计、路线 A 图表入口以及两次预注册密封验证。UNSW-NB15 密封 H1 未通过：F1 0.9611 达标但平均 FPR 36.51% 超限。TON-IoT 在冻结行窗口协议（`278dd87`）后一次性评估，H1 与 L1–L4 阶梯全部未过（F1 0.1111、AUC 0.38），评估后诊断显示校准段与测试良性段自身漂移且攻击窗重构误差反低于良性，排序近似反转。CIC-IDS-2017 全流量时序忠实协议亦未复现子集性能（AUC≈0.55）。相对优势口径下，主方法在三数据集对公共基线 OCSVM 逐种子 F1 全胜（Fisher 合并 p=6.7×10⁻⁶），在 CIC 子集对 8 个基线及 MLP-AE/CNN-AE 深度报文基线均 Holm 显著；上述相对正结果与绝对 H1 失败一并披露，不做事后补救。既有的离线回放页面属于早期 V1 系统，尚未集成路线 A 新评分与图表，因此本文只将离线回放作为工程沿革与可复核工作流呈现，不声称已完成新方法的在线部署、稳定攻击前预警、精确攻击者识别或最先进性能。
 
 **关键词：** 网络异常检测；图自编码器；马氏距离；广义帕累托分布；阈值校准；离线回放
 
@@ -24,7 +24,7 @@ Across five training seeds on the same data, the proposed operating point at a 1
 
 An exploratory 810-observation design study shows that full and diagonal Mahalanobis distances both outperform squared Euclidean distance, while Ledoit-Wolf, OAS and unrestricted covariance estimators differ little. log1p is a reasonable default rather than a proven universally optimal transform. The no-Koopman encoder, using the same energy, log1p, Ledoit-Wolf Mahalanobis and GPD procedure, reaches F1 0.8175±0.0322. The paired with-minus-without difference is 0.0338±0.0309 (paired t test p≈0.071, five seeds), which neither establishes a significant Koopman benefit nor supports treating Koopman as necessary. A calibration-only mechanism probe finds heavy-tailed Mahalanobis scores for both encoders: every Shapiro-Wilk and D’Agostino test rejects normality, as do all 960 Shapiro-Wilk tests on per-node log1p energy marginals. Positive GPD shape estimates do not contradict the method, because Gaussianity is not required. Cross-seed threshold variation favors the with-K arm at a 1% target but reverses at 5%; the hypothesis that Koopman training reliably Gaussianizes scores is not supported by these diagnostics.
 
-The thesis also documents a raw-file audit and a preregistration draft. Monday’s original CSV is not in monotone timestamp order, so legacy row-position sampling is not time-uniform sampling; duplicated rows, negative durations and hash collisions are reported. The draft fixes stable chronological sampling and a new primary hypothesis with joint F1 and FPR criteria, but the preferred new dataset is not yet available, the draft is not activated, and the hypothesis remains untested. The existing interactive replay page is a legacy V1 artifact and has not been integrated with the route-A scorer or figures. No claim of online deployment, reliable pre-attack prediction, verified attacker identification, or state-of-the-art performance is made.
+The thesis also documents a raw-file audit and two preregistered sealed validations. UNSW-NB15 fails the joint H1 because realized FPR is 36.5% despite F1 0.961. TON-IoT, frozen under a row-window protocol, fails H1 and all four pre-registered ladder rungs (F1 0.111, AUC 0.38); post-evaluation diagnostics show calibration-to-test benign drift and lower reconstruction error on attack windows, inverting the ranking. A temporal-faithful full-flow CIC-IDS-2017 protocol also fails to reproduce subset performance (AUC about 0.55). Under a relative-superiority claim, the proposed scorer beats OCSVM seed-by-seed on all three datasets (Fisher combined p=6.7e-6), is Holm-significant against eight baselines on the CIC subset, and against MLP-AE/CNN-AE deep packet baselines. These relative positives are reported together with the absolute H1 failures, without post-hoc rescue. The existing interactive replay page is a legacy V1 artifact and has not been integrated with the route-A scorer or figures. No claim of online deployment, reliable pre-attack prediction, verified attacker identification, or state-of-the-art performance is made.
 
 **Keywords:** network anomaly detection; graph autoencoder; Mahalanobis distance; generalized Pareto distribution; threshold calibration; offline replay
 
@@ -66,13 +66,13 @@ Koopman 算子在适当函数空间上给出非线性演化的线性表示，这
 
 第三，开展仅使用拟合与良性校准段的机制探针，得到对简单“高斯化”故事不利的探索性证据。本文同时检验平方马氏分数整体的正态近似、对名义卡方分布的偏离、上尾超出比例，以及每个节点 log1p 能量的边际正态性。两臂所有可用正态性检验均拒绝，逐节点边际也全部拒绝；GPD 形状参数为正且较大。这说明即使变换后的能量边际仍显著重尾、相关结构远非独立高斯，马氏归一化加尾部校准仍然可以工作。跨种子阈值变异系数在 1% 与 5% 目标下方向相反，因此不把 Koopman 写成已验证的假设满足器。该探针是事后、同数据重训的描述性分析，不能替代跨时段检验。
 
-第四，补充原始数据审计、证据索引与新数据预注册草案。审计使抽样代表性和时间顺序风险变得可见，并为旧主表可以被复现但不适合直接升级为密封结论提供理由。预注册草案把主线固定为可失败的 H1：新数据五种子均值同时达到 F1 不低于 0.65、平均 FPR 不高于 5%；任一不满足即报告不成立，不通过改阈值或删种子补救。由于首选新数据尚未到位，本文不声称已完成该确认。
+第四，完成原始数据审计、证据索引与两次预注册密封验证。审计使抽样代表性和时间顺序风险变得可见。UNSW-NB15 预注册后一次性评估：F1 0.9611 通过、FPR 36.51% 失败，H1 不成立。TON-IoT 在 `prereg:`（`278dd87`）冻结行窗口协议与 L1–L4 阶梯后一次性评估，四档全灭（主档 F1 0.1111、AUC 0.38）；评估后诊断（已披露为探索性）指向校准-测试漂移与攻击重构误差反低于良性。CIC 时序忠实全流量协议亦为负结果。相对优势口径下，主方法对 OCSVM 的逐种子优势在三数据集 Fisher 合并 p=6.7×10⁻⁶，CIC 子集对 8 基线与深度报文基线 Holm 显著；绝对 H1 与相对正结果并列报告，不改阈值、不删种子、不在已见测试上再密封。
 
 第五，保留并明确历史离线回放系统的性质。V1 的静态时间线、回放页面与图表说明工程工作流可以复现，但其评分、界面与案例来自旧联合分数；路线 A 的新评分脚本与五张新图尚未接入交互界面。因此第五章对系统的描述严格区分既有 V1 实现与当前研究原型，既不把新实验结果写成已部署系统功能，也不因主线重构而抹去已经完成的工程工作。
 
 ## 1.4 研究边界与论文组织
 
-本文的实证对象是公开 CIC-IDS-2017 的 Monday 与 Friday 下午 DDoS、PortScan 三个 CSV 文件构成的子集。两个攻击类别之外不覆盖暴力破解、Web 攻击、渗透或 C2；哈希桶碰撞和源字段代理真值限制了源排序结论。所有路线 A 数值均为事后探索，非新数据密封结果。小样本校准、重尾估计的不确定性与重复使用测试段造成的乐观偏差将在第六章详细讨论。
+本文的实证对象覆盖三个公开数据集：CIC-IDS-2017（探索性子集 + 全流量时序忠实协议）、UNSW-NB15 流级 parquet（预注册密封）与 TON-IoT（预注册密封）。CIC 子集攻击类别限于 DDoS/PortScan；UNSW/TON 使用与主方法一致的图构造与评分链。哈希桶碰撞和源字段代理真值限制了源排序结论。CIC 路线 A 数值为事后探索；UNSW/TON 密封结果为预注册后一次性评估，H1 均未通过。小样本校准、重尾估计的不确定性、密封失败机制与相对优势的功效边界将在第六章详细讨论。
 
 论文余下部分安排如下。第二章介绍图自编码器、马氏距离、协方差收缩、极值理论与阈值校准的基本概念，说明哪些假设必要、哪些不必要。第三章报告数据集与原始文件审计、历史划分、评价指标和预注册边界。第四章给出路线 A 算法、训练臂、校准求解和机制探针的形式化描述。第五章说明离线回放工作流、代码结构、验证入口与尚未完成的新界面集成。第六章给出主结果、设计消融、桶数敏感性、机制诊断、历史 V1 定位、局限与结论。
 
@@ -170,9 +170,9 @@ Friday 两个攻击文件的原始时间范围不同：DDoS 文件约覆盖 03:3
 
 排序指标 AP 与 ROC-AUC 由每种子完整分数排序计算后对种子汇总；它们对阈值不变，是核对“收益是否仅由换切点带来”的关键。本文没有将标准差误标为置信区间，也未将 GPD 的 nominal target FPR 与测试实测 FPR 混同。对机制诊断的 Shapiro-Wilk、D’Agostino 与 Kolmogorov-Smirnov 检验，报告原始 p 值并以描述性解释为主；由于样本量、重尾与分布检验的局限，不把不拒绝误写成证明高斯，也不把拒绝误写成 GPD 无效。
 
-## 3.6 预注册草案与未执行的确认阶段
+## 3.6 预注册与已执行的确认阶段
 
-为减少继续在旧 Friday 上调参的诱因，草案 docs/preregistration.md 固定新数据密封流程。首选数据为 UNSW-NB15 或导师书面认可的等效独立数据，同时考虑 CIC-IDS-2018；截至本文成稿这些数据均未下载到位，哈希表为空，草案未生效。该事实是确认阶段的客观阻塞，而不是文献可引用或实验结果可补造的空白。新数据到位后需完成读取器、记录哈希、先提交 prereg 锚点、再运行唯一密封评估并提交 eval，时间顺序与配置不因结果改变。
+为减少继续在旧 Friday 上调参的诱因，docs/preregistration.md 固定 UNSW-NB15 密封流程；docs/preregistration_ton.md 固定 TON-IoT 行窗口协议与 L1–L4 阶梯。两次均已按「`prereg:` 锚点 → 唯一一次密封评估 → `eval:` 归档」执行完毕：UNSW 主档 F1 0.9611 通过但 FPR 36.51% 失败；TON 主档 F1 0.1111 失败且四档阶梯全灭（详见 §6.8）。评估前未读测试段分数；评估后诊断均标注为探索性。绝对 H1 未通过是已报告的客观结果，不是数据缺失。若未来再做绝对确认，必须换未见数据重新预注册，不得在已烧毁的 UNSW/TON 测试段上重跑调参。
 
 草案 H1 仅针对新数据五种子均值：平均 F1≥0.65 且平均 FPR≤5%，任一不满足即不成立，应如实报告，不更换变换、估计器、阈值目标或删种子补救。OCSVM、标量重构分数、联合分数、去 K 臂与桶数分析均不参与 H1，且旧 CIC 多轮测试只计开发探索。新流程固定每分钟窗、每文件按时间稳定排序后至多抽取 20,000 行并保留首尾、BLAKE2b 8 字节 mod 96、拟合段标准化与图结构、前 80%/后 20% 正常拟合/校准及随后独立攻击日测试、弃前四预热窗、隐层 32 与潜层 16、Adam 学习率 0.001、批大小 32、50 轮和五种子。上述是草案未来协议，不是当前已跑完的新数据结果；本文没有伪造任何新数据哈希、执行日志或密封得分。
 
@@ -393,9 +393,25 @@ V1回放页面由运行生成，典型位置为outputs/cic/replay.html。它提�
 
 V1的谱预警只在种子123的DDoS事件前约两窗、种子456的PortScan事件前一窗出现提前信号，其余种子与事件未见稳定提前；正常窗误报率随种子为4.04%、7.07%、3.03%。条件模态定位Hit@5约0.8514±0.1777，高于随机期望0.2900±0.0092，但低于输入梯度参数参照约0.9697±0.0009；端到端Hit@5模态约0.6829、梯度约0.7805。种子42的DDoS在15:56起21窗全部报警、谱预警未提前覆盖；扫描13:55起6窗仅1窗报警，首次报警的Top-10未覆盖真实桶。这些条件性收益与负例属于旧V1，不能移作路线A新评分的能力。V1全组拟合与评分的测量均值约19.5515s、内存测量均值71.2891MiB、归一化耗时约0.2881ms，不是在线单窗时延保证；路线A未重新做真实延迟、内存或显存基准，不作在线可扩展性承诺。
 
-## 6.8 适用条件、局限与威胁
+## 6.8 跨数据集密封验证、DPI 基线与相对优势
 
-第一，外部效度有限。研究对象只有一份公开数据的一次回顾性子集，覆盖 Monday 正常与 Friday 下午两类攻击，只有一个训练日和一个测试日，不能代表其他网络、其他拓扑、不同采集速率或真实生产概念漂移。攻击窗只有 41 个，误报正常窗仅198 个，单次误报几个窗就能改变百分比；不同种子共享同一测试集，不是独立重复实验。未验证 C2、Web、暴力破解或横向移动，更不应声称通用零日检测。新 UNSW-NB15 首选数据与 CIC-IDS-2018 均未到位，H1 未执行；本论文所有的“改进”措辞都在探索性范围内使用。
+在 CIC 探索结果之后，按同一 H1 门槛（5 种子均值 F1≥0.65 且 FPR≤5%）对两个新数据集做预注册密封验证，评估均只运行一次；失败不调参补救。
+
+**UNSW-NB15**（`docs/preregistration.md`，`results/unsw_sealed/`）：主档 `rec_maha+gpd1` 平均 F1 0.9611±0.0020 通过 F1 门槛，但平均 FPR 36.51% 远超 5%，H1 不成立。F1 高而误报失控，说明分数在测试段整体抬升、GPD 阈值未能吸收良性漂移。
+
+**TON-IoT**（`docs/preregistration_ton.md`，`prereg:` `278dd87`，`results/ton_sealed/`）：行窗口协议固定 fit 875 / cal 121 / test 296（246 良性 + 50 攻击）。主档 L1 平均 F1 0.1111、FPR 0.41%、AUC 0.380；阶梯 L2（p95）0.176、L3（联合分）0.068、L4（去 K）0.104 全部未过 F1 门槛，`ladder_pass=false`。五种子 L1 混淆矩阵恒为 tp=3、fp=1、fn=47。评估后探索性诊断：校准段马氏分中位约 102、测试良性中位约 457（同正常块内漂移 >4×）；攻击窗中位分 278/388 **低于** 良性中位，仅 20%/44% 攻击超过良性 q95 → 排序近似反转，任何 τ 下调只会抬高 FPR，无法挽救 F1。
+
+**CIC 时序忠实协议**（`docs/temporal_split.md`）：全流量因果切分下主方法 AUC≈0.55、GPD@1% F1 0.1024，与子集探索结果 0.8513 并列，确认子集数字不可外推为一般化性能。
+
+**深度报文基线（DPI）**：在 CIC 子集同一良性-only 训练协议下，`route_a_main` F1 0.8513±0.0147，MLP-AE 0.0000、CNN-AE 0.0370，Holm 校正后主方法对两深度基线均显著（`results/dpi_baselines/`）。
+
+**相对优势（跨数据集，公共基线 OCSVM+GPD）**：逐种子配对 Wilcoxon（主>基线）——CIC n=20：0.830 vs 0.554，p=4.2×10⁻⁵，20/20 胜；UNSW n=5：0.961 vs 0.207，p=0.031，5/5；TON n=5：0.111 vs 0.073，p=0.031，5/5。三数据集 Fisher 合并 χ²=34.0（df=6），**p=6.7×10⁻⁶**。全 16 对基线比较的 Wilcoxon-Holm 后 8/16 显著，全部发生在 CIC（密封集 n=5 时最小可能 p=0.03125，Holm 后 0.25，功效受限已披露）。TON 相对差仅 +0.038 且绝对崩溃，不单独宣传为正结果。汇总见 `docs/cross_dataset_positive.md` 与 `results/cross_dataset_relative.csv`。
+
+**本节定位**：绝对 H1 两次密封均失败，属必须保留的负结果；可对外陈述的跨数据集正结果是「统一 GPD 工作点下对 OCSVM/深度报文基线的相对优势」，而非「已通过密封泛化确认」。
+
+## 6.9 适用条件、局限与威胁
+
+第一，外部效度有限。CIC 子集、UNSW 密封与 TON 密封覆盖三种采集与标签结构，但两次密封 H1 均未通过；CIC 时序全量协议亦负。UNSW 高 F1 高 FPR、TON 低 F1 低 AUC 的失败模式不同，说明单一评分-校准链不能默认跨分布稳健。攻击窗数量有限（TON 50、CIC 子集 41），不同种子共享同一测试集，不是独立重复实验。未验证 C2、Web、暴力破解或横向移动，更不应声称通用零日检测。
 
 第二，选择偏差与泄漏风险。旧 Friday 已被大量方法探索与论文讨论，测试段已间接或直接参与路线设计：从发现马氏归一化有效、决定主工作点 GPD@1%，到后再选择 LW、log1p、距离、桶数与论文叙事。这些都是在看到测试后才定的，属于探索性数据分析，不能靠 n=5 种子或较小 p 值修复。校准段虽无攻击且探针不读测试，但路线选择并非对校准独立；机制探针也是看到主结果后提出，属于事后描述。理想确认需要新数据、固定唯一主配置、预注册假设和决策规则，并接受可能失败；开发期间可保留探索集但不应继续把测试反馈用于定稿配置。
 
@@ -405,13 +421,13 @@ V1的谱预警只在种子123的DDoS事件前约两窗、种子456的PortScan事
 
 第五，可推广性叙述需保持克制。马氏距离与GPD都是已有工具，本文未系统检索或查新，不主张首次组合或创新优先权。Koopman 降级为受控训练臂，既不意味着所有 Koopman 方法对异常检测都无效，也不意味着其在本数据上有显著正贡献；机制探针只否定简单的“训练后已近似高斯”叙事。log1p、LW与完整马氏是开发默认而不是普适最优；欧氏与标量流的反例必须保留。工程离线回放是 V1 已验证工作流的沿革，不是新异常评分已部署的证明。
 
-## 6.9 结论与后续工作
+## 6.10 结论与后续工作
 
-本文将早期以 Koopman 演化残差与谱定位为主的故事，重构为以可检验评分与尾部校准为中心的研究。主线是逐节点重构能量经 log1p、拟合段 LW 相关归一化得到平方马氏分数，再仅用良性校准分数上尾 GPD 模型按目标误报反演阈值。五种子事后探索中，GPD@1% 工作点平均 F1 为 0.8513±0.0147、实测 FPR 1.11%±0.66%、召回78.05%，相比同分 P95 的 F1 0.6777±0.0304与 FPR12.12%±2.79% 主要是减少了误报。AP与AUC不随阈值改变，提醒我们增益是有限误报预算下的操作点校准收益，不是排序能力被重新发明。GPD外推对形状与样本量敏感，该数值必须通过新数据预注册密封验证才能升级为更强结论。
+本文将早期以 Koopman 演化残差与谱定位为主的故事，重构为以可检验评分与尾部校准为中心的研究。主线是逐节点重构能量经 log1p、拟合段 LW 相关归一化得到平方马氏分数，再仅用良性校准分数上尾 GPD 模型按目标误报反演阈值。CIC 子集五种子探索中，GPD@1% 平均 F1 0.8513±0.0147、实测 FPR 1.11%±0.66%，相比同分 P95 主要是减少了误报；AP 与 AUC 不随阈值改变。消融表明完整/对角马氏优于欧氏，去 K 臂同链 F1 0.8175，含 K 配对差不显著；机制探针拒绝简单高斯化叙事。
 
-消融中完整马氏与对角马氏的F1均值高于平方欧氏，三种收缩估计器在本组差异较小，log1p并非各格普遍最优，去K编码器在同评分链下也取得F1 0.8175±0.0322。机制探针未支持简单的“Koopman使分布高斯”解释：两臂的平方马氏分数与逐节点对数能量边际均拒绝高斯，多个形状指标含K的均值反而更高，阈值CV在目标1%与5%间方向反转。因此本文没有把Koopman写成已验证的贡献或高斯化机制，也不声称去K在统计上显著更强；最准确结论是当前数据不足以证明其必要性，简单高斯化解释缺乏支持。未来若继续研究Koopman，应预先定义与检测分开的演化可辨识问题、独立数据及可失败指标，并如实报告方向混合的结果。
+跨数据集部分给出两类互补结论。**绝对 H1**：UNSW 密封因 FPR 36.5% 失败，TON 密封因 F1 0.11 与四档阶梯全灭失败，CIC 时序忠实协议负——三者均如实归档，不补救。**相对优势**：统一 GPD 工作点下主方法对 OCSVM 三种子逐种子全胜（Fisher p=6.7×10⁻⁶），CIC 子集对 8 基线及 MLP/CNN-AE 深度报文基线 Holm 显著。因此本文的可支持主张是「在固定协议下相对基线的稳定领先 + 密封绝对门槛未过的完整披露」，而不是「已通过跨数据集密封确认的通用检测器」。Koopman 仍为受控训练臂，未获显著正贡献证据。
 
-后续工作分三条线。确认线：尽快获取预注册首选新数据、完成按稳定时间排序的读取器与哈希登记，冻结配置后一次性检验H1，不论成败如实报告。统计线：在独立数据上估计尾部参数的不确定度，考虑预定义bootstrap区间、尾部拟合诊断、跨时段/跨站点稳定性与目标误报预算的成本曲线；受 Kalman–Koopman 工作用滤波抑制扰动的思路启发[26]，也可评估以状态空间滤波传播校准段漂移或尾部参数不确定性的方案，但该方向在本文中未实现、未验证；新方法对照应在相同预算下重跑OCSVM、PCA马氏或其他自编码器并控制选择偏差。工程线：保留 V1 离线回放的证据审计价值，若要集成路线A，则把评分版本、校准段、阈值、数据血统与静态/在线边界显式记录，再测真实延迟与资源成本。在完成这些工作前，本论文的恰当定位是：一份包含真实负结果、可复核实验代码与探索性正向信号的工程研究初稿，而不是已经取得方法领先或通过同行评审的学位定稿。
+后续工作分三条线。确认线：TON/UNSW 测试段已烧毁，不得再密封；若继续绝对 H1，须换未见数据（如完整 CIC-IDS-2018 或新采集）并重新 `prereg:`。机制线：针对 TON 的漂移与排序反转，预定义域适应或分段校准方案后再谈密封。工程线：V1 回放与路线 A 评分的集成、延迟与资源基准仍未做。在完成这些工作前，本论文的恰当定位是：一份包含真实密封负结果、可复核实验代码与跨数据集相对正结果的工程研究初稿，而不是已经通过泛化确认或同行评审的学位定稿。
 
 # 参考文献
 
@@ -477,6 +493,6 @@ V1的谱预警只在种子123的DDoS事件前约两窗、种子456的PortScan事
 
 # 附录B　研究阶段验收与未完成事项
 
-已完成的实证与工程产出包括：真实 CIC 子集历史 V1 主表与对照；新路线的事后评分校准、消融、桶数重训和机制探针，全部保留原始粒度产物；原始 CSV 完整审计记录；新方法流程与图生成脚本；论文从旧 Koopman 主线重构为路线 A 的初稿；预注册草案与H1失败处理规则。历史 V1 与路线 A 的贡献按各自证据范围报告，未互相冒充。
+已完成的实证与工程产出包括：真实 CIC 子集历史 V1 主表与对照；新路线的事后评分校准、消融、桶数重训和机制探针，全部保留原始粒度产物；原始 CSV 完整审计记录；新方法流程与图生成脚本；论文从旧 Koopman 主线重构为路线 A 的初稿；UNSW-NB15 与 TON-IoT 两次预注册密封评估及其阴性结果归档（含对账脚本 exit 0）；CIC 时序忠实协议负结果；DPI 深度报文基线（主方法 Holm 显著领先）；跨数据集相对优势分析（Fisher p=6.7×10⁻⁶）与 J10007 自荐信 Word。历史 V1 与路线 A 的贡献按各自证据范围报告，未互相冒充。
 
-尚未完成或不能声称完成的事项包括：在新数据上执行密封确认H1并报告结果；跨时段或跨数据集的阈值稳定性与参数区间；真实在线部署、实时吞吐和延迟保证；路线A新评分与交互回放界面的集成；可靠攻击前预警、C2案例、精确攻击者身份识别与源排序优于梯度；最先进性能、首次提出或系统文献创新优先权；学位论文五至六万字定稿、学校官方模板、逐条文献核验与卷期DOI校对、查重、盲审、导师审阅及答辩通过。本文是工程研究初稿，以上未完成事项不得在正式报告或投稿中被写成既成事实。
+尚未完成或不能声称完成的事项包括：绝对 H1 在任何密封集上的通过（UNSW/TON 均已失败且测试段不可复用）；跨时段阈值稳定性与参数区间；真实在线部署、实时吞吐和延迟保证；路线A新评分与交互回放界面的集成；可靠攻击前预警、C2案例、精确攻击者身份识别与源排序优于梯度；最先进性能、首次提出或系统文献创新优先权；学位论文五至六万字定稿、学校官方模板、逐条文献核验与卷期DOI校对、查重、盲审、导师审阅及答辩通过。本文是工程研究初稿，以上未完成事项不得在正式报告或投稿中被写成既成事实。

@@ -1,10 +1,11 @@
 # maha-gpd-guard
 
-**一句话**：在 CIC-IDS-2017 上，只用良性流量训练一个图自编码器，把逐节点重构残差经马氏归一化后交给 GPD（广义帕累托）尾部校准定阈值，以目标误报率 1% 工作。这是一个**在研、未发表、单数据集、探索性**的课程设计/研究仓库，不是 SOTA 声明，也不是可部署系统。
+**一句话**：在 CIC-IDS-2017 上，只用良性流量训练一个图自编码器，把逐节点重构残差经马氏归一化后交给 GPD（广义帕累托）尾部校准定阈值，以目标误报率 1% 工作。仓库含 CIC 探索性正结果、**UNSW/TON 两次预注册密封 H1 失败**、DPI 深度报文基线与**跨数据集相对优势**（对 OCSVM Fisher 合并 p=6.7e-6）。**在研、未发表、非 SOTA、非可部署系统**。
 
 - 作者：何辉，成都大学物联网工程，hehui217@outlook.com
 - 仓库与论文按主方法命名 `maha-gpd-guard`；原 `koopman-network-guard` 是历史名称，仅用于说明历史冻结结果
-- 主结果全部来自**已被反复查看的同一个 CIC-IDS-2017 周五测试段**；密封验证（预注册）**未执行**
+- **绝对 H1**：CIC 子集探索性通过（F1 0.851 / FPR 1.1%）；UNSW 密封 FPR 36.5% 失败；TON 密封 F1 0.11 失败（阶梯全灭）；CIC 时序忠实协议失败。**不做事后补救。**
+- **相对正结果**：三数据集对 OCSVM 逐种子全胜（Fisher p=6.7e-06）；CIC 对 8 基线及 MLP-AE/CNN-AE 深度报文基线 Holm 显著
 
 ---
 
@@ -60,11 +61,12 @@
 
 **优势拆解**（恒等式，20 种子均值）：对 OCSVM，总差 +0.2762 = 模型差 +0.1068（同用 P95）+ 校准相对增益 +0.1694；对 `full`，+0.3287 = +0.1349 + +0.1938。对 7 个非 iforest 基线，领先的 **51%–66% 来自校准相对增益**；这是优势拆分，不是因果分解。详见 [baseline_matrix.md](docs/baseline_matrix.md) §4。
 
-### 2.3 三句边界（必须与正结果同时读）
+### 2.3 四句边界（必须与正结果同时读）
 
-1. **探索性**：单数据集、同一被反复查看的 Friday 测试段；主方法评分设计本身是在这段测试上从 81 个设计中选出的，选择偏差未消除。20 种子显著只说明训练种子间稳定，不是密封确认。
-2. **不是普适提升**：GPD 只在马氏主线兑现；两个对照分数（`joint_full`、`scalar_rec`）GPD@1% 均不如自己 P95；平方欧氏距离上 P95 多数胜出（52 个 P95 胜出配对里 51 个来自欧氏）。基线全部固定先验、未调参。
-3. **Koopman 未被证明必要**：含 K 含去 K 同配置 F1 0.8513 vs 0.8175，差 +0.0338、配对 t=2.44、p=0.071（n=5），**不显著，也不能说证明无影响**；去 K 的 AUC/AP 反而略高。“K 使分数更接近高斯”的假说被否证（960 个逐节点边际 Shapiro 检验全部拒绝高斯）。预警与定位是历史 V1 的结论，不是路线 A 的成果。
+1. **CIC 探索性**：单数据集、同一被反复查看的 Friday 测试段；主方法评分设计本身是在这段测试上从 81 个设计中选出的，选择偏差未消除。20 种子显著只说明训练种子间稳定，不是密封确认。
+2. **密封 H1 已执行且失败**：UNSW `prereg→eval` 主档 F1 0.961 但 FPR 36.5%；TON `278dd87` 后四档阶梯全灭（F1 0.111、AUC 0.38，校准-测试漂移 + 攻击重构反而更低）。测试段已烧毁，不得再调参重密封。详见 [cross_dataset_positive.md](docs/cross_dataset_positive.md)、[ton_sealed_result.md](docs/ton_sealed_result.md)、[unsw_sealed_result.md](docs/unsw_sealed_result.md)。
+3. **不是普适提升**：GPD 只在马氏主线兑现；基线全部固定先验、未调参；TON 上相对 OCSVM 仅 +0.038，不单独宣传。
+4. **Koopman 未被证明必要**：含 K 含去 K 同配置 F1 0.8513 vs 0.8175，差 +0.0338、配对 t=2.44、p=0.071（n=5），**不显著，也不能说证明无影响**；去 K 的 AUC/AP 反而略高。“K 使分数更接近高斯”的假说被否证（960 个逐节点边际 Shapiro 检验全部拒绝高斯）。预警与定位是历史 V1 的结论，不是路线 A 的成果。
 
 ---
 
@@ -137,7 +139,8 @@ Linux/bash 可用 `bash scripts/run_all.sh --root /path/to/TrafficLabelling`。�
 | 同协议基线矩阵（20 种子） | 见第 2 节 | [baseline_matrix.md](docs/baseline_matrix.md) / `route_a_baselines.py` |
 | 独立数值对账（已通过） | 五类归档逐格重算：EVT、消融、桶数、机制探针、图件。阈值最大绝对差 1.64e-4（消融）/6.95e-5（桶数）/2.11e-5（EVT），指标类差 ≤1.1e-16；容差是经验包络，不是严格误差界 | [verification.json](results/route_a/verification.json) / `scripts/check_route_a.py` |
 | 机制与漂移 | 960 个逐节点边际 Shapiro 全部拒绝高斯，两臂都重尾；局部谱半径触发不增加收益、损失召回；慢速动态阈值 α=0.0025 F1 0.7921 但前期误报约 9.09% | [koopman_mechanism.md](docs/koopman_mechanism.md)、[drift_control.md](docs/drift_control.md) |
-| 预注册草案（未生效） | H1：新数据 5 种子均值 F1≥0.65 且 FPR≤5%；首选 UNSW-NB15 尚未到位并冻结 | [preregistration.md](docs/preregistration.md) |
+| 预注册与密封评估 | UNSW H1 失败（FPR 36.5%）；TON H1+阶梯全灭（F1 0.111）；CIC 时序忠实失败；相对优势 Fisher p=6.7e-6 | [preregistration.md](docs/preregistration.md)、[preregistration_ton.md](docs/preregistration_ton.md)、[cross_dataset_positive.md](docs/cross_dataset_positive.md)、[ton_sealed_result.md](docs/ton_sealed_result.md) / `ton_sealed_eval.py`、`scripts/check_ton_sealed.py` |
+| DPI 深度报文基线 | 主方法 F1 0.8513 vs mlp_ae 0.0000 / cnn_ae 0.0370，Holm 显著 | `dpi_baselines.py`、`scripts/check_dpi_baselines.py`、`results/dpi_baselines/` |
 | 原始数据审计 | 周一原始 CSV 行序非时间顺序，旧等距抽样按行号而非时间；周五仅分钟精度；负持续时间、重复行、哈希碰撞统计 | [dataset_card.md](docs/dataset_card.md) / `scripts/check_dataset.py`、`results/dataset_audit.json` |
 
 ---
@@ -165,7 +168,7 @@ Linux/bash 可用 `bash scripts/run_all.sh --root /path/to/TrafficLabelling`。�
 5. **容差是经验包络**：一阶灵敏度传播，覆盖实测最大差并有约 2–4 倍余量，不是严格证明的误差界。
 6. **基线未调参、方法类别不对称**：OCSVM/IForest 是 768 维展平单窗方法，无逐节点归一化与图结构；主方法与 `full`/`gnn_ae`/`no_graph`/`latent_dmd` 共享编码器族。`full`→主方法叠在一起变了编码器、评分、校准，不能单归因于 Koopman。
 7. **`no_graph` 种子不稳定**：F1 sd 0.1598，均值不能当稳定工作点。
-8. **预注册密封评估未执行**；线上部署开销未做；无 C2 真实案例；旧 0.2953 是三类归因分类宏 F1，不是二值检测 F1；`data/fetch.py` 里 CAIDA/MAWI 仅为占位未验证；旧 `run_demo.py` 的自动回退、120 s `/24` 归因分类与本协议不同，不能混用指标。
+8. **密封 H1 两次失败**（UNSW FPR、TON F1/排序反转）已归档；线上部署开销未做；无 C2 真实案例；旧 0.2953 是三类归因分类宏 F1，不是二值检测 F1；`data/fetch.py` 里 CAIDA/MAWI 仅为占位未验证；旧 `run_demo.py` 的自动回退、120 s `/24` 归因分类与本协议不同，不能混用指标。
 
 ---
 
@@ -214,25 +217,25 @@ CIC-IDS-2017：Monday 正常拟合/校准，Friday DDoS + PortScan 测试；三�
 
 ## 8. 研究文稿与答辩材料
 
-- [六章研究初稿 Word](deliverables/硕士论文研究初稿_何辉.docx)、[PDF](deliverables/硕士论文研究初稿_何辉.pdf)：9 表 4 图（图4-1、图5-1、图6-1、图6-2），图随正文位置插入；`scripts/audit_pdf.py` 报告 51 页、4 图、`geometry_errors=0`，**尚未逐页视觉复核**。
+- [六章研究初稿 Word](deliverables/硕士论文研究初稿_何辉.docx)、[PDF](deliverables/硕士论文研究初稿_何辉.pdf)：含 §6.8 跨数据集密封/DPI/相对优势；`scripts/build_documents.py` 已改为从 `docs/thesis.md` 解析中英摘要，封面/目录/附录 B 已对齐。
+- [J10007 自荐信 Word](docs/自荐信_何辉_J10007_协议分析工程师_AI算法.docx)：武汉绿网协议分析工程师-AI算法方向。
 - [14 页离线答辩演示](deliverables/答辩演示_何辉.html)：自包含图表，浏览器打开，左右键翻页，N 键切换讲者提示；HTML 格式，不是 PPTX。
 - [答辩讲稿与问答](docs/defense.md)、[研究阶段验收边界](docs/acceptance.md)。
 
-**当前文稿的已知缺陷（交付前必须修）**：
+**当前文稿的已知缺陷**：
 
-1. 正文约 2.1 万字（源文件字符数约 4.6 万含格式），目标五至六万字，待扩写；新基线矩阵小节尚未进正文（待新增 `## 6.5 同一协议下的基线矩阵`）。
-2. `scripts/build_documents.py` 硬编码旧 V1 中文摘要、旧英文 Abstract 与旧目录标题（缺附录 B）；**在修复并重建前，Word/PDF 的摘要、目录与正文不一致，不能当定稿**。
-3. 逐页目视复核未做（`visual_review: false`）。
+1. 正文约 2 万字，目标五至六万字，待扩写。
+2. 逐页目视复核未做（`visual_review: false`）。
 
-使用 `python scripts/build_documents.py` 重建 Word，`python scripts/build_defense.py` 重建演示。补充核验：`python -m unittest discover -s tests`、`python scripts/verify_archive.py`。
+使用 `python scripts/build_documents.py` 重建 Word，`python scripts/build_defense.py` 重建演示。补充核验：`python -m unittest discover -s tests`、`python scripts/verify_archive.py`、`python scripts/check_ton_sealed.py`。
 
 ---
 
 ## 9. 已完成 / 未完成
 
-**已完成并入库**：V1 冻结主表与负结果；EVT/GPD 探索；马氏消融；桶数敏感性；20 种子同协议基线矩阵；独立数值对账；统一消融矩阵（第 5 项）；预注册草案已写入但未生效；原始数据审计。
+**已完成并入库**：V1 冻结主表与负结果；EVT/GPD 探索；马氏消融；桶数敏感性；20 种子同协议基线矩阵；独立数值对账；统一消融矩阵；原始数据审计；UNSW+TON 两次预注册密封评估（均为 H1 失败，已对账归档）；CIC 时序忠实负结果；DPI 深度报文基线；跨数据集相对优势（Fisher）；J10007 自荐信 Word；README 重写；`build_documents.py` 摘要/封面/目录修复并重建 Word。
 
-**未完成**（不得声称已完成）：第 6 项 Koopman 机制边界独立文档；第 7 项 KAIROS 对比（未检索到可核实文献，未做）；第 8 项 MaGOS-IDS 正面切割段落；第 10/11 项 `FAILURE_ANALYSIS.md`；第 12 项 README 重写（本文件即其成果）；第 13 项一页纸 PDF；第 14 项给作者的问题清单；第 15 项 mini-paper 与答辩三句话；第 16 项论文扩写、修构建脚本、重建 Word/PDF 并目视复核；第 9 项第二数据集密封验证（UNSW-NB15 尚未到位，预注册未生效）。
+**未完成**（不得声称已完成）：绝对 H1 通过（两次密封均失败，测试段不可复用）；第 6 项 Koopman 机制边界独立文档；第 7 项 KAIROS 对比（未检索到可核实文献，未做）；第 8 项 MaGOS-IDS 正面切割段落；第 10/11 项 `FAILURE_ANALYSIS.md`；第 13 项一页纸 PDF；第 14 项给作者的问题清单；第 15 项 mini-paper 与答辩三句话；第 16 项论文扩写至五至六万字、逐页目视复核；路线 A 与回放界面集成；在线延迟/资源基准。
 
 ---
 

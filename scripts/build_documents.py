@@ -85,12 +85,15 @@ def build():
 
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(72)
-    r = p.add_run('基于 Koopman 算子与时空图建模的'); set_font(r, EASIA, 16)
-    r2 = p.add_run('\n网络异常检测系统设计与实现'); set_font(r2, EASIA, 16)
+    r = p.add_run('基于马氏归一化重构残差与 GPD 尾部校准的'); set_font(r, EASIA, 16)
+    r2 = p.add_run('\n网络异常检测与离线回放系统'); set_font(r2, EASIA, 16)
 
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(56)
-    r = p.add_run('Modeling and Detection of Network Anomalies Based on Koopman Operator'); set_font(r, 'Times New Roman', 13)
+    r = p.add_run('Mahalanobis-Normalized Reconstruction Residuals with GPD Calibration'); set_font(r, 'Times New Roman', 13)
+    p2 = doc.add_paragraph(); p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p2.paragraph_format.space_before = Pt(4)
+    r = p2.add_run('for Network Anomaly Detection and Offline Replay'); set_font(r, 'Times New Roman', 13)
 
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(72)
@@ -118,36 +121,54 @@ def build():
 
     doc.add_page_break()
 
-    # ---------------- 摘要 ----------------
+    # ---------------- 摘要（从 docs/thesis.md 解析，避免硬编码过期文案） ----------------
+    def _md_between(src: str, start: str, end: str) -> list[str]:
+        lines = src.splitlines()
+        out, on = [], False
+        for ln in lines:
+            if ln.strip() == start:
+                on = True
+                continue
+            if on and ln.strip() == end:
+                break
+            if on and ln.strip():
+                out.append(ln.strip())
+        return out
+
     doc.add_heading('摘要', level=1).alignment = WD_ALIGN_PARAGRAPH.CENTER
-    for line in ['网络流量异常检测通常输出单一报警分数，难以同时说明正常模式为何被破坏以及报警后应优先排查哪些源地址。针对这一工程问题，本文设计并实现一个由异常检测、谱变化分析和候选源排序组成的离线回放系统。系统以固定时间窗聚合流量，以确定性哈希桶压缩源、目的 IP，将八维流量统计构成图信号；仅使用正常训练前缀估计标准化参数和静态图结构，通过图增强自编码器学习潜在状态，并以线性 Koopman 演化约束联合重构误差形成异常分数。在后续阶段，对截至当前时刻的五窗潜在状态进行正则化算子重拟合，计算相对于正常参考谱的最小匹配距离；报警后将演化残差投影到固定 Koopman 特征向量坐标，产生模态载荷与 Top-k 源地址候选。',
-                  '本文在 CIC-IDS-2017 的 Monday 正常文件与 Friday 下午 DDoS、PortScan 文件上完成回顾性子集实验。每文件按原行位置等距抽取二万条记录，形成六万条流；以六十秒为窗长，周一前 389 窗拟合、后 98 窗校准，周五 243 窗测试。统一排除校准与测试段各前四个预热窗后，有效测试集为 239 窗，其中正常 198 窗、攻击 41 窗。所有方法使用相同划分，各自在正常校准段独立确定 95% 分位阈值，并以三个固定种子重复模型训练。',
-                  '完整模型的正类 F1 为 0.5691±0.0139，召回率为 0.8049±0.0244，误报率为 0.2121±0.0152；OCSVM 的 F1 为 0.5743，误报率为 0.1566，表明本文模型未取得综合性能领先。谱变化分析仅在一个种子的 DDoS 事件前出现两窗提前信号、另一种子的扫描事件前出现一窗提前信号，尚不足以支持稳定预警结论。报警条件下，模态方法 Hit@5 为 0.8514±0.1777，优于随机期望 0.2900±0.0092，但低于输入梯度参照的 0.9697±0.0009。系统实现了划分清单、统一指标、两类案例时间线与可交互离线回放页面，支持将真实实验和合成演示分开运行。研究表明，图增强 Koopman 框架可以形成可复核的分析流程，但其演化约束、谱预警和模态定位的收益具有明显条件性，工程使用仍需控制误报并保留人工核查。']:
-        p = doc.add_paragraph(line)
-        para_format(p, first_indent=Cm(0.74), line=1.5, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
-    p = doc.add_paragraph(); para_format(p, first_indent=None, line=1.5)
-    r = p.add_run('关键词：网络异常检测；Koopman 算子；图信号；谱漂移；源地址定位；离线回放'); set_font(r, EASIA, 10.5)
+    abs_cn = _md_between(text, '# 摘要', '# Abstract')
+    for line in abs_cn:
+        if line.startswith('**关键词'):
+            p = doc.add_paragraph(); para_format(p, first_indent=None, line=1.5)
+            r = p.add_run(line.replace('**', '')); set_font(r, EASIA, 10.5)
+        else:
+            p = doc.add_paragraph(line)
+            para_format(p, first_indent=Cm(0.74), line=1.5, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
     doc.add_page_break()
 
     doc.add_heading('Abstract', level=1).alignment = WD_ALIGN_PARAGRAPH.CENTER
-    abstract_en = ('Network anomaly detectors often provide an alarm score without explaining which temporal regularity changed or which source addresses should be inspected. This thesis implements an offline analysis system combining graph-enhanced autoencoding, linear latent-state evolution, rolling spectral analysis, and modal source ranking. Features and graph statistics are fitted on a normal training prefix only. Each detector independently calibrates its threshold on a separate normal segment. Rolling operators use observations available up to the current window, while modal residuals produce candidate-source rankings after an alarm. A retrospective CIC-IDS-2017 subset contains 60,000 sampled flows from Monday and Friday DDoS/PortScan files. After chronological partitioning and warm-up exclusion, the test set contains 239 one-minute windows, including 41 attack windows. Across three training seeds, the complete detector achieves a positive-class F1 of 0.5691±0.0139, below OCSVM at 0.5743. Spectral advance signals are inconsistent across seeds. Conditional modal Hit@5 is 0.8514±0.1777, above the random expectation but below the reconstruction-gradient reference. The resulting system provides reproducible tables, two case timelines, and an interactive replay page. The findings support a usable analysis workflow rather than a claim of state-of-the-art detection, reliable attack prediction, or verified attacker identification.')
-    p = doc.add_paragraph(abstract_en)
-    para_format(p, first_indent=Cm(0.74), line=1.5, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
-    p = doc.add_paragraph(); para_format(p, first_indent=None, line=1.5)
-    r = p.add_run('Keywords: network anomaly detection; Koopman operator; graph signal; spectral drift; source ranking; offline replay'); set_font(r, 'Times New Roman', 10.5)
+    abs_en = _md_between(text, '# Abstract', '# 目录')
+    for line in abs_en:
+        if line.startswith('**Keywords'):
+            p = doc.add_paragraph(); para_format(p, first_indent=None, line=1.5)
+            r = p.add_run(line.replace('**', '')); set_font(r, 'Times New Roman', 10.5)
+        else:
+            p = doc.add_paragraph(line)
+            para_format(p, first_indent=Cm(0.74), line=1.5, align=WD_ALIGN_PARAGRAPH.JUSTIFY)
     doc.add_page_break()
 
     # ---------------- 目录 ----------------
     doc.add_heading('目　录', level=1).alignment = WD_ALIGN_PARAGRAPH.CENTER
     toc_lines = [
         ('第一章', '绪论'),
-        ('第二章', '相关理论与关键技术'),
-        ('第三章', '图增强深度 Koopman 检测模型'),
-        ('第四章', '谱变化分析与模态源定位'),
-        ('第五章', '系统设计与实现'),
-        ('第六章', '实验评估、讨论与总结'),
+        ('第二章', '相关理论与方法基础'),
+        ('第三章', '数据审计、划分与评价协议'),
+        ('第四章', '马氏归一化重构残差与 GPD 校准方法'),
+        ('第五章', '离线回放工作流与系统实现'),
+        ('第六章', '实验分析、机制诊断、局限与结论'),
         ('参考文献', ''),
-        ('附录A', '答辩与证据核对要点'),
+        ('附录A', '复现入口与文件索引'),
+        ('附录B', '研究阶段验收与未完成事项'),
     ]
     for num, title in toc_lines:
         p = doc.add_paragraph(); para_format(p, first_indent=None, line=1.5, space_after=Pt(10))
@@ -286,7 +307,9 @@ def build():
         if line.strip().startswith('# 附录A'):
             in_app = True
             continue
-        if in_app and line.strip().startswith('# '):
+        if in_app and line.strip().startswith('# 参考文献'):
+            continue
+        if in_app and line.strip().startswith('# ') and not line.strip().startswith('# 附录'):
             break
         if in_app and line.strip():
             p = doc.add_paragraph(line.strip())
